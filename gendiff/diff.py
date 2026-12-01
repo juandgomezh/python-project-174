@@ -39,7 +39,7 @@ def load_data(path: str) -> dict:
 
 
 def generate_diff(first_file_path, second_file_path, format_name="stylish"):
-    data1 = load_data(first_file_path)
-    data2 = load_data(second_file_path)
+    first_file_data = load_data(first_file_path)
+    second_file_data = load_data(second_file_path)
     formatter = get_formatter(format_name)
-    return formatter(build_diff(data1, data2))
+    return formatter(build_diff(first_file_data, second_file_data))
