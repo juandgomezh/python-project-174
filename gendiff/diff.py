@@ -1,7 +1,9 @@
+from pathlib import Path
+
 from gendiff.formatters.json import render as render_json
 from gendiff.formatters.plain import render as render_plain
 from gendiff.formatters.stylish import render_stylish
-from gendiff.parser import load_file
+from gendiff.parser import get_format, parse
 
 FORMATTERS = {"stylish": render_stylish, "plain": render_plain, "json": render_json}
 
@@ -31,9 +33,18 @@ def build_diff(data1: dict, data2: dict) -> list:
     return nodes
 
 
+def read_file(path: str) -> str:
+    return Path(path).resolve().read_text(encoding="utf-8")
+
+
+def load_data(path: str) -> dict:
+    file_format = get_format(path)
+    return parse(read_file(path), file_format)
+
+
 def generate_diff(file_path1, file_path2, format_name="stylish"):
-    data1 = load_file(file_path1)
-    data2 = load_file(file_path2)
+    data1 = load_data(file_path1)
+    data2 = load_data(file_path2)
     if format_name not in FORMATTERS:
         raise ValueError(f"Formato de salida no soportado: {format_name}")
     return FORMATTERS[format_name](build_diff(data1, data2))
