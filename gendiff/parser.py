@@ -1,21 +1,24 @@
 import json
+from pathlib import Path
 
 import yaml
 
 
-def load_json(path: str) -> dict:
-    with open(path, encoding="utf-8") as f:
-        return json.load(f)
+def get_format(path):
+    match Path(path).suffix:
+        case ".json":
+            return "json"
+        case ".yml" | ".yaml":
+            return "yaml"
+        case _:
+            raise ValueError(f"Formato no soportado: {path}")
 
-def load_yaml(path: str) -> dict:
-    with open(path, encoding="utf-8") as f:
-        return yaml.load(f, Loader=yaml.SafeLoader)
 
-def load_file(path: str) -> dict:
-    if path.endswith(".json"):
-        return load_json(path)
-    if path.endswith(".yml"):
-        return load_yaml(path)
-    if path.endswith(".yaml"):
-        return load_yaml(path)
-    raise ValueError(f"Formato no soportado: {path}")
+def parse(content, file_format):
+    match file_format:
+        case "json":
+            return json.loads(content)
+        case "yaml":
+            return yaml.safe_load(content)
+        case _:
+            raise ValueError(f"Formato no soportado: {file_format}")
