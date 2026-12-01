@@ -21,17 +21,22 @@ def render_stylish(nodes: list, depth: int = 0) -> str:
     lines = []
     for node in nodes:
         key = node["key"]
-        kind = node["type"]
-        if kind == "nested":
-            body = render_stylish(node["children"], depth + 1)
-            lines.append(f"{pad}    {key}: {body}")
-        elif kind == "changed":
-            old = format_value(node["old"], depth + 1)
-            new = format_value(node["new"], depth + 1)
-            lines.append(f"{pad}  - {key}: {old}")
-            lines.append(f"{pad}  + {key}: {new}")
-        else:
-            marker = {"added": "+", "deleted": "-", "unchanged": " "}[kind]
-            value = format_value(node["value"], depth + 1)
-            lines.append(f"{pad}  {marker} {key}: {value}")
+        match node["type"]:
+            case "nested":
+                body = render_stylish(node["children"], depth + 1)
+                lines.append(f"{pad}    {key}: {body}")
+            case "changed":
+                old = format_value(node["old"], depth + 1)
+                new = format_value(node["new"], depth + 1)
+                lines.append(f"{pad}  - {key}: {old}")
+                lines.append(f"{pad}  + {key}: {new}")
+            case "added":
+                value = format_value(node["value"], depth + 1)
+                lines.append(f"{pad}  + {key}: {value}")
+            case "deleted":
+                value = format_value(node["value"], depth + 1)
+                lines.append(f"{pad}  - {key}: {value}")
+            case "unchanged":
+                value = format_value(node["value"], depth + 1)
+                lines.append(f"{pad}    {key}: {value}")
     return "{\n" + "\n".join(lines) + "\n" + pad + "}"
