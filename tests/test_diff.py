@@ -91,3 +91,10 @@ def test_verificar_diferencias_planas(ext):
     esperado = (FIXTURES / "expected_flat.txt").read_text().rstrip("\n")
 
     assert generate_diff(str(archivo1), str(archivo2)) == esperado
+    
+def test_verificar_formato_json():
+    archivo1 = FIXTURES / "nested_1.json"
+    archivo2 = FIXTURES / "nested_2.json"
+    esperado = (FIXTURES / "expected_json.json").read_text().rstrip("\n")
+
+    assert generate_diff(str(archivo1), str(archivo2), "json") == esperado
