@@ -9,21 +9,6 @@ from gendiff import generate_diff
 FIXTURES = Path(__file__).parent / "fixtures"
 
 
-def test_verificar_diferencias_json():
-    file1 = FIXTURES / "file1.json"
-    file2 = FIXTURES / "file2.json"
-    expected = (FIXTURES / "expected_flat.txt").read_text().rstrip("\n")
-
-    assert generate_diff(str(file1), str(file2)) == expected
-    
-def test_verificar_diferencias_yaml():
-    file1 = FIXTURES / "file1.yml"
-    file2 = FIXTURES / "file2.yml"
-    expected = (FIXTURES / "expected_flat.txt").read_text().rstrip("\n")
-
-    assert generate_diff(str(file1), str(file2)) == expected
-    
-
 def test_verificar_archivo_inexistente():
     inexistente = FIXTURES / "no_existe.json"
     file2 = FIXTURES / "file2.json"
@@ -99,10 +84,10 @@ def test_formato_json_con_yaml_igual_que_con_json():
     )
     assert json_out == yaml_out
 
-
-def test_verificar_diferencias_extension_yaml():
-    archivo1 = FIXTURES / "file1.yaml"
-    archivo2 = FIXTURES / "file2.yaml"
+@pytest.mark.parametrize("ext", ["json", "yml", "yaml"])
+def test_verificar_diferencias_planas(ext):
+    archivo1 = FIXTURES / f"file1.{ext}"
+    archivo2 = FIXTURES / f"file2.{ext}"
     esperado = (FIXTURES / "expected_flat.txt").read_text().rstrip("\n")
 
     assert generate_diff(str(archivo1), str(archivo2)) == esperado
