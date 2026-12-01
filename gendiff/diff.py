@@ -41,6 +41,5 @@ def load_data(path: str) -> dict:
 def generate_diff(file_path1, file_path2, format_name="stylish"):
     data1 = load_data(file_path1)
     data2 = load_data(file_path2)
-    if format_name not in FORMATTERS:
-        raise ValueError(f"Formato de salida no soportado: {format_name}")
-    return FORMATTERS[format_name](build_diff(data1, data2))
+    formatter = get_formatter(format_name)
+    return formatter(build_diff(data1, data2))
