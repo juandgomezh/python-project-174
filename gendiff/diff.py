@@ -1,11 +1,7 @@
 from pathlib import Path
 
-from gendiff.formatters.json import render as render_json
-from gendiff.formatters.plain import render as render_plain
-from gendiff.formatters.stylish import render_stylish
+from gendiff.formatters import get_formatter
 from gendiff.parser import get_format, parse
-
-FORMATTERS = {"stylish": render_stylish, "plain": render_plain, "json": render_json}
 
 
 def build_diff(data1: dict, data2: dict) -> list:
