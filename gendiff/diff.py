@@ -4,27 +4,27 @@ from gendiff.formatters import get_formatter
 from gendiff.parser import get_format, parse
 
 
-def build_diff(data1: dict, data2: dict) -> list:
+def build_diff(first_file_data: dict, second_file_data: dict) -> list:
     nodes = []
-    for key in sorted(data1.keys() | data2.keys()):
-        if key not in data2:
-            nodes.append({"key": key, "type": "deleted", "value": data1[key]})
-        elif key not in data1:
-            nodes.append({"key": key, "type": "added", "value": data2[key]})
-        elif isinstance(data1[key], dict) and isinstance(data2[key], dict):
+    for key in sorted(first_file_data.keys() | second_file_data.keys()):
+        if key not in second_file_data:
+            nodes.append({"key": key, "type": "deleted", "value": first_file_data[key]})
+        elif key not in first_file_data:
+            nodes.append({"key": key, "type": "added", "value": second_file_data[key]})
+        elif isinstance(first_file_data[key], dict) and isinstance(second_file_data[key], dict):
             nodes.append({
                 "key": key,
                 "type": "nested",
-                "children": build_diff(data1[key], data2[key]),
+                "children": build_diff(first_file_data[key], second_file_data[key]),
             })
-        elif data1[key] == data2[key]:
-            nodes.append({"key": key, "type": "unchanged", "value": data1[key]})
+        elif first_file_data[key] == second_file_data[key]:
+            nodes.append({"key": key, "type": "unchanged", "value": first_file_data[key]})
         else:
             nodes.append({
                 "key": key,
                 "type": "changed",
-                "old": data1[key],
-                "new": data2[key],
+                "old": first_file_data[key],
+                "new": second_file_data[key],
             })
     return nodes
 
@@ -38,8 +38,8 @@ def load_data(path: str) -> dict:
     return parse(read_file(path), file_format)
 
 
-def generate_diff(file_path1, file_path2, format_name="stylish"):
-    data1 = load_data(file_path1)
-    data2 = load_data(file_path2)
+def generate_diff(first_file_path, second_file_path, format_name="stylish"):
+    data1 = load_data(first_file_path)
+    data2 = load_data(second_file_path)
     formatter = get_formatter(format_name)
     return formatter(build_diff(data1, data2))
